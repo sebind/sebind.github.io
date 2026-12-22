@@ -4,10 +4,7 @@ import {
   Menu,
   X,
   ChevronDown,
-  BookOpen,
-  Presentation,
   ExternalLink,
-  GraduationCap,
 } from 'lucide-react';
 import { cn } from './lib/utils';
 
@@ -22,18 +19,26 @@ const teachingCourses = [
   },
 ];
 
-const teachingWorkshops = [
+const teachingWorkshops: Array<{
+  id: string;
+  label: React.ReactNode;
+  href: string;
+}> = [
   {
-    name: 'D3Mat Workshop',
+    id: 'd3mat-workshop',
+    label: (
+      <>
+        D<sup className="text-[0.7em] leading-none">3</sup>Mat Workshop
+      </>
+    ),
     href: 'https://d3mat-ws.github.io/',
   },
 ];
 
-const teachingPortalHref = 'https://sebind.github.io/teaching/';
-
 export default function Navbar() {
   const [isOpen, setIsOpen] = React.useState(false);
   const [isTeachingOpen, setIsTeachingOpen] = React.useState(false);
+  const [isMobileTeachingOpen, setIsMobileTeachingOpen] = React.useState(false);
   const location = useLocation();
 
   const rawId = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -41,6 +46,7 @@ export default function Navbar() {
   const teachingAnchorName = `--teaching-anchor-${rawId}`;
   const coursesLabelId = `teaching-courses-${rawId}`;
   const workshopsLabelId = `teaching-workshops-${rawId}`;
+  const mobileTeachingPanelId = `teaching-mobile-panel-${rawId}`;
   const mobileCoursesLabelId = `teaching-mobile-courses-${rawId}`;
   const mobileWorkshopsLabelId = `teaching-mobile-workshops-${rawId}`;
 
@@ -51,13 +57,13 @@ export default function Navbar() {
     { name: 'Home', path: '/' },
     { name: 'Publications', path: '/publications' },
     { name: 'Projects', path: '/projects' },
-    { name: 'Digital Lab', path: '/digital-lab' },
   ];
 
   const primaryLinksAfterTeaching = [
-    { name: 'Blog', path: '/blog' },
     { name: 'Education', path: '/education' },
+    { name: 'Digital Lab', path: '/digital-lab' },
     { name: 'Contact', path: '/contact' },
+    { name: 'Blog', path: '/blog' },
   ];
 
   // Conditionally load polyfills only in browsers lacking native support
@@ -157,6 +163,7 @@ export default function Navbar() {
   React.useEffect(() => {
     closeTeachingPopover();
     setIsOpen(false);
+    setIsMobileTeachingOpen(false);
   }, [location.pathname, closeTeachingPopover]);
 
   return (
@@ -185,6 +192,7 @@ export default function Navbar() {
               <li key={link.path}>
                 <Link
                   to={link.path}
+                  aria-current={location.pathname === link.path ? 'page' : undefined}
                   className={cn(
                     'whitespace-nowrap rounded-md px-1 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
                     location.pathname === link.path
@@ -229,12 +237,12 @@ export default function Navbar() {
                 id={teachingPopoverId}
                 {...({ popover: 'auto' } as Record<string, string>)}
                 style={{ positionAnchor: teachingAnchorName } as React.CSSProperties}
-                className="teaching-popover w-72 rounded-xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-2 text-[#09323c] shadow-xl shadow-[#09323c]/10"
+                className="teaching-popover w-64 rounded-xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-2 text-[#09323c] shadow-xl shadow-[#09323c]/10"
               >
                 <div className="p-1.5">
                   <p
                     id={coursesLabelId}
-                    className="font-display px-2.5 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
+                    className="font-display px-2.5 pb-1 pt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
                   >
                     Courses
                   </p>
@@ -248,13 +256,7 @@ export default function Navbar() {
                           onClick={closeTeachingPopover}
                           className="group flex min-h-10 items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-[#09323c] transition-colors hover:bg-[#0f4c5c]/8 hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
                         >
-                          <span className="flex items-center gap-2.5">
-                            <BookOpen
-                              aria-hidden="true"
-                              className="h-4 w-4 shrink-0 text-[#0f4c5c]/80 transition-colors group-hover:text-[#0f4c5c]"
-                            />
-                            <span>{course.name}</span>
-                          </span>
+                          <span>{course.name}</span>
                           <ExternalLink
                             aria-hidden="true"
                             className="h-3.5 w-3.5 shrink-0 text-[#4f6d75] opacity-70 transition-opacity group-hover:opacity-100"
@@ -270,13 +272,13 @@ export default function Navbar() {
                 <div className="p-1.5">
                   <p
                     id={workshopsLabelId}
-                    className="font-display px-2.5 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
+                    className="font-display px-2.5 pb-1 pt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
                   >
-                    Workshop
+                    Workshops
                   </p>
                   <ul aria-labelledby={workshopsLabelId} className="space-y-0.5">
                     {teachingWorkshops.map((workshop) => (
-                      <li key={workshop.name}>
+                      <li key={workshop.id}>
                         <a
                           href={workshop.href}
                           target="_blank"
@@ -284,13 +286,7 @@ export default function Navbar() {
                           onClick={closeTeachingPopover}
                           className="group flex min-h-10 items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-[#09323c] transition-colors hover:bg-[#0f4c5c]/8 hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
                         >
-                          <span className="flex items-center gap-2.5">
-                            <Presentation
-                              aria-hidden="true"
-                              className="h-4 w-4 shrink-0 text-[#0f4c5c]/80 transition-colors group-hover:text-[#0f4c5c]"
-                            />
-                            <span>{workshop.name}</span>
-                          </span>
+                          <span>{workshop.label}</span>
                           <ExternalLink
                             aria-hidden="true"
                             className="h-3.5 w-3.5 shrink-0 text-[#4f6d75] opacity-70 transition-opacity group-hover:opacity-100"
@@ -300,27 +296,6 @@ export default function Navbar() {
                     ))}
                   </ul>
                 </div>
-
-                <hr aria-hidden="true" className="my-1 border-[#0f4c5c]/10" />
-
-                <div className="p-1">
-                  <a
-                    href={teachingPortalHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={closeTeachingPopover}
-                    className="group flex min-h-9 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#0f4c5c] transition-colors hover:bg-[#0f4c5c]/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
-                  >
-                    <span className="flex items-center gap-2">
-                      <GraduationCap aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                      <span>All Courseware Portal</span>
-                    </span>
-                    <ExternalLink
-                      aria-hidden="true"
-                      className="h-3 w-3 shrink-0 opacity-75 transition-opacity group-hover:opacity-100"
-                    />
-                  </a>
-                </div>
               </div>
             </li>
 
@@ -328,6 +303,7 @@ export default function Navbar() {
               <li key={link.path}>
                 <Link
                   to={link.path}
+                  aria-current={location.pathname === link.path ? 'page' : undefined}
                   className={cn(
                     'whitespace-nowrap rounded-md px-1 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
                     location.pathname === link.path
@@ -364,6 +340,7 @@ export default function Navbar() {
                 <li key={link.path}>
                   <Link
                     to={link.path}
+                    aria-current={location.pathname === link.path ? 'page' : undefined}
                     className={cn(
                       'block py-1 text-sm font-medium',
                       location.pathname === link.path
@@ -378,104 +355,90 @@ export default function Navbar() {
               ))}
 
               <li>
-                <details className="group">
-                  <summary className="teaching-mobile-summary flex cursor-pointer list-none items-center justify-between py-1 text-sm font-medium text-[#2c4c54] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]">
-                    <span>Teaching</span>
-                    <ChevronDown
-                      aria-hidden="true"
-                      className="h-4 w-4 transition-transform duration-150 group-open:rotate-180"
-                    />
-                  </summary>
-                  <div className="mt-2 ml-3 space-y-3 border-l-2 border-[#0f4c5c]/15 pl-4">
-                    <div>
-                      <p
-                        id={mobileCoursesLabelId}
-                        className="font-display mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
-                      >
-                        Courses
-                      </p>
-                      <ul aria-labelledby={mobileCoursesLabelId} className="space-y-1.5">
-                        {teachingCourses.map((course) => (
-                          <li key={course.name}>
-                            <a
-                              href={course.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setIsOpen(false)}
-                              className="flex min-h-9 items-center justify-between gap-2 rounded-md px-1 text-sm text-[#09323c] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
-                            >
-                              <span className="flex items-center gap-2">
-                                <BookOpen
-                                  aria-hidden="true"
-                                  className="h-4 w-4 text-[#0f4c5c]/80"
-                                />
-                                <span>{course.name}</span>
-                              </span>
-                              <ExternalLink
-                                aria-hidden="true"
-                                className="h-3.5 w-3.5 text-[#4f6d75]"
-                              />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <p
-                        id={mobileWorkshopsLabelId}
-                        className="font-display mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
-                      >
-                        Workshop
-                      </p>
-                      <ul aria-labelledby={mobileWorkshopsLabelId} className="space-y-1.5">
-                        {teachingWorkshops.map((workshop) => (
-                          <li key={workshop.name}>
-                            <a
-                              href={workshop.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setIsOpen(false)}
-                              className="flex min-h-9 items-center justify-between gap-2 rounded-md px-1 text-sm text-[#09323c] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
-                            >
-                              <span className="flex items-center gap-2">
-                                <Presentation
-                                  aria-hidden="true"
-                                  className="h-4 w-4 text-[#0f4c5c]/80"
-                                />
-                                <span>{workshop.name}</span>
-                              </span>
-                              <ExternalLink
-                                aria-hidden="true"
-                                className="h-3.5 w-3.5 text-[#4f6d75]"
-                              />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <a
-                      href={teachingPortalHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setIsOpen(false)}
-                      className="flex min-h-8 items-center justify-between gap-2 rounded-md px-1 pt-1 text-xs font-semibold text-[#0f4c5c] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                <button
+                  type="button"
+                  aria-expanded={isMobileTeachingOpen}
+                  aria-controls={mobileTeachingPanelId}
+                  onClick={() => setIsMobileTeachingOpen((prev) => !prev)}
+                  className="flex w-full cursor-pointer items-center justify-between py-1 text-sm font-medium text-[#2c4c54] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                >
+                  <span>Teaching</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      'h-4 w-4 transition-transform duration-150',
+                      isMobileTeachingOpen && 'rotate-180'
+                    )}
+                  />
+                </button>
+                <div
+                  id={mobileTeachingPanelId}
+                  hidden={!isMobileTeachingOpen}
+                  className="mt-2 ml-3 space-y-3 border-l-2 border-[#0f4c5c]/15 pl-4"
+                >
+                  <div>
+                    <p
+                      id={mobileCoursesLabelId}
+                      className="font-display mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
                     >
-                      <span className="flex items-center gap-1.5">
-                        <GraduationCap aria-hidden="true" className="h-3.5 w-3.5" />
-                        <span>All Courseware Portal</span>
-                      </span>
-                      <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
-                    </a>
+                      Courses
+                    </p>
+                    <ul aria-labelledby={mobileCoursesLabelId} className="space-y-1.5">
+                      {teachingCourses.map((course) => (
+                        <li key={course.name}>
+                          <a
+                            href={course.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setIsOpen(false)}
+                            className="flex min-h-9 items-center justify-between gap-2 rounded-md px-1 text-sm text-[#09323c] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                          >
+                            <span>{course.name}</span>
+                            <ExternalLink
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 text-[#4f6d75]"
+                            />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </details>
+
+                  <div>
+                    <p
+                      id={mobileWorkshopsLabelId}
+                      className="font-display mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
+                    >
+                      Workshops
+                    </p>
+                    <ul aria-labelledby={mobileWorkshopsLabelId} className="space-y-1.5">
+                      {teachingWorkshops.map((workshop) => (
+                        <li key={workshop.id}>
+                          <a
+                            href={workshop.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setIsOpen(false)}
+                            className="flex min-h-9 items-center justify-between gap-2 rounded-md px-1 text-sm text-[#09323c] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                          >
+                            <span>{workshop.label}</span>
+                            <ExternalLink
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 text-[#4f6d75]"
+                            />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </li>
 
               {primaryLinksAfterTeaching.map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}
+                    aria-current={location.pathname === link.path ? 'page' : undefined}
                     className={cn(
                       'block py-1 text-sm font-medium',
                       location.pathname === link.path

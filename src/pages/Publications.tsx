@@ -1,14 +1,31 @@
 import { useState } from 'react';
-import { FileText, Quote, Terminal, Expand } from 'lucide-react';
+import { Quote, Terminal, Expand, Users, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { cn } from '../lib/utils';
+
+interface PublicationItem {
+  title: string;
+  authors: string[];
+  journal: string;
+  details: string;
+  doi: string;
+}
+
+interface PublicationGroup {
+  year: number;
+  items: PublicationItem[];
+}
+
+const isSelfAuthor = (author: string) =>
+  author === 'Sebin Devasia' || author === 'S Devasia' || author === 'S. Devasia';
 
 export default function Publications() {
   const [showFullList, setShowFullList] = useState(false);
-  const [selectedYear, setSelectedYear] = useState<number | "all">("all");
+  const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
 
   const years = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2015];
-  
-  const publications = [
+
+  const publications: PublicationGroup[] = [
     {
       year: 2026,
       items: [
@@ -22,10 +39,10 @@ export default function Publications() {
         {
           title: "Ultra-High Selectivity for Hydrogen Production from Formic Acid Over Pd–Ag Alloy Catalysts",
           authors: ["Blessy S", "Anupreethi A", "Sebin Devasia", "Pavul Raj R", "Selvakumar R", "Jun Z", "Johnravindar D"],
-          journal: "Reaction Chemistry & Engineering ",
+          journal: "Reaction Chemistry & Engineering",
           details: "(2026) 11 (10): 2468–2481.",
           doi: "10.1039/d6re00134c"
-        },      
+        },
       ]
     },
     {
@@ -201,133 +218,237 @@ export default function Publications() {
     }
   ];
 
-  const filteredPublications = publications
-    .filter(group => selectedYear === "all" || group.year === selectedYear);
+  const filteredPublications = publications.filter(
+    (group) => selectedYear === 'all' || group.year === selectedYear
+  );
 
-  const visiblePublications = showFullList ? filteredPublications : filteredPublications.slice(0, 2);
+  const visiblePublications = showFullList
+    ? filteredPublications
+    : filteredPublications.slice(0, 2);
 
-  const getScholarLink = (title: string) => `https://scholar.google.com/scholar?q=${encodeURIComponent(title)}`;
-  const getDoiLink = (doi?: string) => doi ? `https://doi.org/${doi}` : "#";
+  const remainingCount = filteredPublications
+    .slice(visiblePublications.length)
+    .reduce((sum, group) => sum + group.items.length, 0);
+
+  const getScholarLink = (title: string) =>
+    `https://scholar.google.com/scholar?q=${encodeURIComponent(title)}`;
+  const getDoiLink = (doi?: string) => (doi ? `https://doi.org/${doi}` : '#');
 
   return (
-    <motion.main 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col items-center py-12 px-4 md:px-20 lg:px-40"
+    <motion.main
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex flex-1 justify-center py-10 px-6 md:px-20 lg:px-40"
     >
-      <div className="max-w-4xl w-full">
-        <div className="mb-12">
-          <h1 className="text-[#09323c] text-4xl font-black leading-tight tracking-tight mb-4">Publications</h1>
-        </div>
-
-        <div className="sticky top-0 z-10 py-6 bg-[#faf7f0]/95 backdrop-blur-md mb-8 border-b border-[#0f4c5c]/15">
-          <div className="flex flex-col gap-6">
-            <div className="flex gap-3 overflow-x-auto pb-2">
-              <button 
-                onClick={() => setSelectedYear("all")}
-                className={`flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full px-5 shadow-md transition-all ${selectedYear === "all" ? "bg-[#0f4c5c] text-[#faf7f0]" : "bg-[#fffdf9] text-[#2c4c54] border border-[#0f4c5c]/20"}`}
-              >
-                <span className="text-sm font-semibold">All Years</span>
-              </button>
-              {years.slice(0, 4).map(y => (
-                <button 
-                  key={y} 
-                  onClick={() => setSelectedYear(y)}
-                  className={`flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full px-5 transition-all ${selectedYear === y ? "bg-[#0f4c5c] text-[#faf7f0] shadow-md" : "bg-[#fffdf9] text-[#2c4c54] border border-[#0f4c5c]/20 hover:border-[#0f4c5c]"}`}
-                >
-                  <span className="text-sm font-medium">{y}</span>
-                </button>
-              ))}
-              <div className="w-px h-6 self-center bg-[#0f4c5c]/20 mx-2"></div>
-              <button className="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full bg-[#fffdf9] text-[#2c4c54] border border-[#0f4c5c]/20 px-5 hover:border-[#0f4c5c] transition-all">
-                <span className="text-sm font-medium">Journal Articles</span>
-              </button>
-            </div>
+      <div className="layout-content-container flex w-full max-w-[1200px] min-w-0 flex-1 flex-col">
+        {/* Page Header Section */}
+        <div className="flex flex-col gap-4 mb-8">
+          <div className="font-display flex items-center gap-2 text-[#0f4c5c] font-bold text-sm uppercase tracking-widest">
+            <span className="h-px w-8 bg-[#0f4c5c]"></span>
+            Peer-Reviewed Research
           </div>
+          <h1 className="text-[#09323c] text-4xl md:text-5xl font-black leading-tight tracking-tight">
+            Publications
+          </h1>
         </div>
 
+        {/* Year Filters */}
+        <div className="flex flex-wrap gap-2.5 mb-10 pb-2">
+          <button
+            type="button"
+            onClick={() => setSelectedYear('all')}
+            aria-pressed={selectedYear === 'all'}
+            className={cn(
+              'flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-full px-5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]',
+              selectedYear === 'all'
+                ? 'bg-[#0f4c5c] text-[#faf7f0] font-semibold shadow-md'
+                : 'bg-[#fffdf9] border border-[#0f4c5c]/20 text-[#2c4c54] font-medium hover:border-[#0f4c5c]'
+            )}
+          >
+            All Years
+          </button>
+          {years.map((y) => (
+            <button
+              key={y}
+              type="button"
+              onClick={() => setSelectedYear(y)}
+              aria-pressed={selectedYear === y}
+              className={cn(
+                'flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-full px-5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]',
+                selectedYear === y
+                  ? 'bg-[#0f4c5c] text-[#faf7f0] font-semibold shadow-md'
+                  : 'bg-[#fffdf9] border border-[#0f4c5c]/20 text-[#2c4c54] font-medium hover:border-[#0f4c5c]'
+              )}
+            >
+              {y}
+            </button>
+          ))}
+        </div>
+
+        {/* Publications Grid by Year */}
         <div className="space-y-12">
           <AnimatePresence mode="popLayout">
             {visiblePublications.map((group) => (
-              <motion.div 
+              <motion.section
                 key={group.year}
+                aria-labelledby={`publications-year-${group.year}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.3 }}
               >
-                <div className="flex items-center gap-4 mb-8">
-                  <h2 className="text-3xl font-bold text-[#0f4c5c]">{group.year}</h2>
+                <div className="flex items-center gap-4 mb-6">
+                  <h2
+                    id={`publications-year-${group.year}`}
+                    className="text-3xl font-bold text-[#0f4c5c]"
+                  >
+                    {group.year}
+                  </h2>
                   <div className="h-[2px] grow bg-gradient-to-r from-[#0f4c5c]/30 to-transparent"></div>
                 </div>
-                <div className="space-y-10">
-                  {group.items.map((pub, pIdx) => (
-                    <div key={pIdx} className="group">
-                      <h3 className="text-xl font-bold leading-snug mb-2">
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 auto-rows-fr gap-6">
+                  {group.items.map((pub) => (
+                    <article
+                      key={pub.doi || pub.title}
+                      className="group flex min-w-0 flex-col bg-[#fffdf9] rounded-xl border border-[#0f4c5c]/15 p-5 lg:p-6 shadow-sm hover:shadow-xl transition-all duration-300"
+                    >
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        <span className="font-display px-2.5 py-0.5 text-[10px] tracking-wider font-bold rounded-full uppercase bg-[#0f4c5c]/10 text-[#0f4c5c]">
+                          {group.year}
+                        </span>
+                        <span className="font-display px-2.5 py-0.5 text-[10px] tracking-wider font-bold rounded-full uppercase bg-[#f0ebe0] text-[#2c4c54]">
+                          Journal Article
+                        </span>
+                      </div>
+
+                      <h3 className="text-lg lg:text-xl font-bold leading-snug text-[#09323c] mb-4 group-hover:text-[#0f4c5c] transition-colors">
                         <a
                           href={pub.doi ? getDoiLink(pub.doi) : getScholarLink(pub.title)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[#09323c] hover:text-[#16697a] transition-colors"
+                          className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
                         >
                           {pub.title}
                         </a>
                       </h3>
-                      <p className="text-[#2c4c54] text-base mb-2 italic">
-                        {pub.authors.map((a, i) => (
-                          <span key={i}>
-                            {a === "Sebin Devasia" || a === "S Devasia" || a === "S. Devasia" ? (
-                              <span className="underline decoration-[#0f4c5c] font-semibold text-[#09323c]">{a}</span>
-                            ) : a}
-                            {i < pub.authors.length - 1 ? ", " : ""}
+
+                      {/* Structured Publication Metadata Grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-5 mb-4 p-3.5 bg-[#faf7f0] rounded-lg border border-[#0f4c5c]/10">
+                        <div className="sm:col-span-2 flex flex-col min-w-0">
+                          <span className="font-display text-[10px] uppercase tracking-wider text-[#4f6d75] font-bold">
+                            Journal
                           </span>
-                        ))}
-                      </p>
-                      <p className="text-[#4f6d75] text-sm mb-4">
-                        <span className="italic font-medium">{pub.journal}</span> {pub.details}
-                      </p>
-                      <div className="flex flex-wrap gap-4">
-                        <a 
-                          className="flex items-center gap-1.5 text-sm font-semibold text-[#0f4c5c] hover:opacity-80 transition-opacity" 
-                          href={getDoiLink(pub.doi)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <FileText className="w-4 h-4" /> View Paper
-                        </a>
-                        <a 
-                          className="flex items-center gap-1.5 text-sm font-semibold text-[#2c4c54] hover:text-[#0f4c5c] transition-colors" 
-                          href={getScholarLink(pub.title)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Quote className="w-4 h-4" /> Citations
-                        </a>
-                        <a 
-                          className="flex items-center gap-1.5 text-sm font-semibold text-[#2c4c54] hover:text-[#0f4c5c] transition-colors" 
-                          href={getScholarLink(pub.title)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Terminal className="w-4 h-4" /> BibTeX
-                        </a>
+                          <span className="text-sm text-[#09323c] font-medium italic">
+                            {pub.journal}
+                          </span>
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-display text-[10px] uppercase tracking-wider text-[#4f6d75] font-bold">
+                            Volume &amp; Pages
+                          </span>
+                          <span
+                            className="text-sm text-[#09323c] font-medium truncate"
+                            title={pub.details}
+                          >
+                            {pub.details}
+                          </span>
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-display text-[10px] uppercase tracking-wider text-[#4f6d75] font-bold">
+                            DOI
+                          </span>
+                          <a
+                            href={getDoiLink(pub.doi)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={pub.doi}
+                            className="text-sm text-[#0f4c5c] font-medium truncate hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                          >
+                            {pub.doi}
+                          </a>
+                        </div>
                       </div>
-                    </div>
+
+                      {/* Card Footer: Authors & Actions */}
+                      <footer className="mt-auto flex flex-col gap-3 border-t border-[#0f4c5c]/10 pt-4">
+                        <div className="flex items-start gap-2">
+                          <Users
+                            aria-hidden="true"
+                            className="w-4 h-4 text-[#4f6d75] shrink-0 mt-0.5"
+                          />
+                          <p className="text-[#4f6d75] text-sm leading-snug">
+                            {pub.authors.map((a, i) => (
+                              <span key={i}>
+                                {isSelfAuthor(a) ? (
+                                  <span className="underline decoration-[#0f4c5c] font-semibold text-[#09323c]">
+                                    {a}
+                                  </span>
+                                ) : (
+                                  <span className="text-[#2c4c54]">{a}</span>
+                                )}
+                                {i < pub.authors.length - 1 ? ', ' : ''}
+                              </span>
+                            ))}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                          <div className="flex items-center gap-4">
+                            <a
+                              className="flex items-center gap-1.5 text-sm font-bold text-[#0f4c5c] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                              href={getScholarLink(pub.title)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Quote aria-hidden="true" className="w-4 h-4" />
+                              Citations
+                              <span className="sr-only"> for {pub.title}</span>
+                            </a>
+                            <a
+                              className="flex items-center gap-1.5 text-sm font-bold text-[#0f4c5c] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                              href={getScholarLink(pub.title)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Terminal aria-hidden="true" className="w-4 h-4" />
+                              BibTeX
+                              <span className="sr-only"> for {pub.title}</span>
+                            </a>
+                          </div>
+
+                          <a
+                            href={getDoiLink(pub.doi)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 px-4 py-1.5 bg-[#09323c] text-[#faf7f0] rounded-lg text-sm font-bold hover:bg-[#0f4c5c] transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                          >
+                            View Paper
+                            <span className="sr-only">: {pub.title}</span>
+                            <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                          </a>
+                        </div>
+                      </footer>
+                    </article>
                   ))}
                 </div>
-              </motion.div>
+              </motion.section>
             ))}
           </AnimatePresence>
         </div>
 
-        {!showFullList && (
+        {!showFullList && remainingCount > 0 && (
           <div className="mt-16 pt-12 border-t border-[#0f4c5c]/15 flex justify-center">
-            <button 
+            <button
+              type="button"
               onClick={() => setShowFullList(true)}
-              className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#f0ebe0] text-[#09323c] font-semibold hover:bg-[#0f4c5c] hover:text-[#faf7f0] transition-all group"
+              className="flex cursor-pointer items-center gap-2 px-6 py-3 rounded-full bg-[#f0ebe0] text-[#09323c] font-semibold hover:bg-[#0f4c5c] hover:text-[#faf7f0] transition-all group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
             >
-              Load older publications
-              <Expand className="w-4 h-4 rotate-90 group-hover:scale-110 transition-transform" />
+              Load older publications ({remainingCount} more)
+              <Expand
+                aria-hidden="true"
+                className="w-4 h-4 rotate-90 group-hover:scale-110 transition-transform"
+              />
             </button>
           </div>
         )}
