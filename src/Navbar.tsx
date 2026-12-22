@@ -1,88 +1,112 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import {
-  Menu,
-  X,
-  ChevronDown,
-  ExternalLink,
-} from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { cn } from './lib/utils';
 
-const teachingCourses = [
-  {
-    name: 'Basics of Electronics',
-    href: 'https://sebind.github.io/teaching/electronics/',
-  },
-  {
-    name: 'Physics',
-    href: 'https://sebind.github.io/teaching/physics/',
-  },
-];
-
-const teachingWorkshops: Array<{
+interface SubmenuItem {
   id: string;
   label: React.ReactNode;
   href: string;
-}> = [
+}
+
+interface SubmenuSection {
+  id: string;
+  title: string;
+  items: SubmenuItem[];
+}
+
+const teachingSections: SubmenuSection[] = [
   {
-    id: 'd3mat-workshop',
-    label: (
-      <>
-        D<sup className="text-[0.7em] leading-none">3</sup>Mat Workshop
-      </>
-    ),
-    href: 'https://d3mat-ws.github.io/',
+    id: 'courses',
+    title: 'Courses',
+    items: [
+      {
+        id: 'basics-of-electronics',
+        label: 'Basics of Electronics',
+        href: 'https://sebind.github.io/teaching/electronics/',
+      },
+      {
+        id: 'physics',
+        label: 'Physics',
+        href: 'https://sebind.github.io/teaching/physics/',
+      },
+    ],
+  },
+  {
+    id: 'workshops',
+    title: 'Workshops',
+    items: [
+      {
+        id: 'd3mat-workshop',
+        label: (
+          <>
+            D<sup className="text-[0.7em] leading-none">3</sup>Mat Workshop
+          </>
+        ),
+        href: 'https://d3mat-ws.github.io/',
+      },
+    ],
   },
 ];
 
-export default function Navbar() {
+const digitalLabSections: SubmenuSection[] = [
+  {
+    id: 'tutorials',
+    title: 'Tutorials',
+    items: [
+      {
+        id: 'qe-tutorial',
+        label: 'QE tutorial',
+        href: 'https://sebind.github.io/abinitio/',
+      },
+    ],
+  },
+  {
+    id: 'apps',
+    title: 'Apps',
+    items: [
+      {
+        id: 'aisa',
+        label: 'aiSA',
+        href: 'https://sebind.github.io/aiSA/',
+      },
+      {
+        id: 'diffracta',
+        label: 'diffracta',
+        href: 'https://sebind.github.io/diffracta/',
+      },
+      {
+        id: 'seal4qe',
+        label: 'seal4qe',
+        href: 'https://sebind.github.io/seal4qe/',
+      },
+    ],
+  },
+];
+
+function DesktopNavDropdown({
+  label,
+  sections,
+  pathname,
+}: {
+  label: string;
+  sections: SubmenuSection[];
+  pathname: string;
+}) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [isTeachingOpen, setIsTeachingOpen] = React.useState(false);
-  const [isMobileTeachingOpen, setIsMobileTeachingOpen] = React.useState(false);
-  const location = useLocation();
-
   const rawId = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const teachingPopoverId = `teaching-submenu-${rawId}`;
-  const teachingAnchorName = `--teaching-anchor-${rawId}`;
-  const coursesLabelId = `teaching-courses-${rawId}`;
-  const workshopsLabelId = `teaching-workshops-${rawId}`;
-  const mobileTeachingPanelId = `teaching-mobile-panel-${rawId}`;
-  const mobileCoursesLabelId = `teaching-mobile-courses-${rawId}`;
-  const mobileWorkshopsLabelId = `teaching-mobile-workshops-${rawId}`;
+  const popoverId = `nav-submenu-${rawId}`;
+  const anchorName = `--nav-anchor-${rawId}`;
 
-  const teachingTriggerRef = React.useRef<HTMLButtonElement>(null);
-  const teachingPopoverRef = React.useRef<HTMLDivElement>(null);
-
-  const primaryLinksBeforeTeaching = [
-    { name: 'Home', path: '/' },
-    { name: 'Publications', path: '/publications' },
-    { name: 'Projects', path: '/projects' },
-  ];
-
-  const primaryLinksAfterTeaching = [
-    { name: 'Education', path: '/education' },
-    { name: 'Digital Lab', path: '/digital-lab' },
-    { name: 'Contact', path: '/contact' },
-    { name: 'Blog', path: '/blog' },
-  ];
-
-  // Conditionally load polyfills only in browsers lacking native support
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || typeof HTMLElement === 'undefined') return;
-    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
-      void import('@oddbird/popover-polyfill');
-    }
-    if (!('commandForElement' in HTMLButtonElement.prototype)) {
-      void import('invokers-polyfill');
-    }
-  }, []);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const popoverRef = React.useRef<HTMLDivElement>(null);
 
   const positionPopoverFallback = React.useCallback(() => {
     if (typeof window === 'undefined') return;
     if (window.CSS?.supports?.('position-area', 'block-end')) return;
 
-    const trigger = teachingTriggerRef.current;
-    const popover = teachingPopoverRef.current;
+    const trigger = triggerRef.current;
+    const popover = popoverRef.current;
     if (!trigger || !popover) return;
 
     const triggerRect = trigger.getBoundingClientRect();
@@ -105,8 +129,8 @@ export default function Navbar() {
     popover.style.left = `${Math.round(left)}px`;
   }, []);
 
-  const closeTeachingPopover = React.useCallback(() => {
-    const popover = teachingPopoverRef.current;
+  const closePopover = React.useCallback(() => {
+    const popover = popoverRef.current;
     if (!popover) return;
     if (popover.matches(':popover-open')) {
       popover.hidePopover();
@@ -114,12 +138,12 @@ export default function Navbar() {
   }, []);
 
   React.useEffect(() => {
-    const popover = teachingPopoverRef.current;
+    const popover = popoverRef.current;
     if (!popover) return;
 
     const handleToggle = (event: Event) => {
       const nextOpen = (event as ToggleEvent).newState === 'open';
-      setIsTeachingOpen(nextOpen);
+      setIsOpen(nextOpen);
       if (nextOpen) {
         requestAnimationFrame(positionPopoverFallback);
       }
@@ -132,18 +156,18 @@ export default function Navbar() {
   }, [positionPopoverFallback]);
 
   React.useEffect(() => {
-    if (!isTeachingOpen) return;
+    if (!isOpen) return;
 
     const handleFocusIn = (event: FocusEvent) => {
       const target = event.target as Node | null;
       if (!target) return;
       if (
-        teachingTriggerRef.current?.contains(target) ||
-        teachingPopoverRef.current?.contains(target)
+        triggerRef.current?.contains(target) ||
+        popoverRef.current?.contains(target)
       ) {
         return;
       }
-      closeTeachingPopover();
+      closePopover();
     };
 
     const handleViewportChange = () => {
@@ -158,13 +182,193 @@ export default function Navbar() {
       window.removeEventListener('resize', handleViewportChange);
       window.removeEventListener('scroll', handleViewportChange);
     };
-  }, [isTeachingOpen, closeTeachingPopover, positionPopoverFallback]);
+  }, [isOpen, closePopover, positionPopoverFallback]);
 
   React.useEffect(() => {
-    closeTeachingPopover();
+    closePopover();
+  }, [pathname, closePopover]);
+
+  return (
+    <li className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={popoverId}
+        style={{ anchorName } as React.CSSProperties}
+        {...({
+          commandfor: popoverId,
+          command: 'toggle-popover',
+        } as Record<string, string>)}
+        className={cn(
+          'inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
+          isOpen ? 'bg-[#0f4c5c]/8 text-[#0f4c5c]' : 'text-[#2c4c54]'
+        )}
+      >
+        <span>{label}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            'h-4 w-4 transition-transform duration-150',
+            isOpen && 'rotate-180'
+          )}
+        />
+      </button>
+
+      <div
+        ref={popoverRef}
+        id={popoverId}
+        {...({ popover: 'auto' } as Record<string, string>)}
+        style={{ positionAnchor: anchorName } as React.CSSProperties}
+        className="nav-popover w-max min-w-[8rem] rounded-xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-1.5 text-[#09323c] shadow-xl shadow-[#09323c]/10"
+      >
+        {sections.map((section, sIdx) => {
+          const sectionLabelId = `${popoverId}-${section.id}`;
+          return (
+            <React.Fragment key={section.id}>
+              {sIdx > 0 && (
+                <hr aria-hidden="true" className="my-1 border-[#0f4c5c]/10" />
+              )}
+              <div className="p-1">
+                <p
+                  id={sectionLabelId}
+                  className="font-display px-2.5 pb-1 pt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
+                >
+                  {section.title}
+                </p>
+                <ul aria-labelledby={sectionLabelId} className="space-y-0.5">
+                  {section.items.map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={closePopover}
+                        className="flex min-h-9 items-center whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-[#09323c] transition-colors hover:bg-[#0f4c5c]/8 hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                      >
+                        <span>{item.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </li>
+  );
+}
+
+function MobileNavDropdown({
+  label,
+  sections,
+  isOpen,
+  onToggle,
+  onNavigate,
+}: {
+  label: string;
+  sections: SubmenuSection[];
+  isOpen: boolean;
+  onToggle: () => void;
+  onNavigate: () => void;
+}) {
+  const rawId = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const panelId = `mobile-submenu-${rawId}`;
+
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className="flex w-full cursor-pointer items-center justify-between py-1 text-sm font-medium text-[#2c4c54] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+      >
+        <span>{label}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            'h-4 w-4 transition-transform duration-150',
+            isOpen && 'rotate-180'
+          )}
+        />
+      </button>
+      <div
+        id={panelId}
+        hidden={!isOpen}
+        className="mt-2 ml-3 space-y-3 border-l-2 border-[#0f4c5c]/15 pl-4"
+      >
+        {sections.map((section) => {
+          const sectionLabelId = `${panelId}-${section.id}`;
+          return (
+            <div key={section.id}>
+              <p
+                id={sectionLabelId}
+                className="font-display mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
+              >
+                {section.title}
+              </p>
+              <ul aria-labelledby={sectionLabelId} className="space-y-1">
+                {section.items.map((item) => (
+                  <li key={item.id}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={onNavigate}
+                      className="flex min-h-9 items-center rounded-md px-1 text-sm text-[#09323c] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                    >
+                      <span>{item.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </li>
+  );
+}
+
+export default function Navbar() {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [isMobileTeachingOpen, setIsMobileTeachingOpen] = React.useState(false);
+  const [isMobileDigitalLabOpen, setIsMobileDigitalLabOpen] = React.useState(false);
+  const location = useLocation();
+
+  const primaryLinksStart = [
+    { name: 'Home', path: '/' },
+    { name: 'Publications', path: '/publications' },
+    { name: 'Projects', path: '/projects' },
+  ];
+
+  const primaryLinksEnd = [
+    { name: 'Contact', path: '/contact' },
+    { name: 'Blog', path: '/blog' },
+  ];
+
+  // Conditionally load polyfills only in browsers lacking native support
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof HTMLElement === 'undefined') return;
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      void import('@oddbird/popover-polyfill');
+    }
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      void import('invokers-polyfill');
+    }
+  }, []);
+
+  React.useEffect(() => {
     setIsOpen(false);
     setIsMobileTeachingOpen(false);
-  }, [location.pathname, closeTeachingPopover]);
+    setIsMobileDigitalLabOpen(false);
+  }, [location.pathname]);
+
+  const closeMobileMenu = React.useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#0f4c5c]/15 bg-[#faf7f0]/85 backdrop-blur-md">
@@ -188,7 +392,7 @@ export default function Navbar() {
         {/* Desktop Nav */}
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-3.5 xl:gap-7">
-            {primaryLinksBeforeTeaching.map((link) => (
+            {primaryLinksStart.map((link) => (
               <li key={link.path}>
                 <Link
                   to={link.path}
@@ -205,101 +409,34 @@ export default function Navbar() {
               </li>
             ))}
 
-            {/* Teaching Submenu Disclosure */}
-            <li className="relative">
-              <button
-                ref={teachingTriggerRef}
-                type="button"
-                aria-expanded={isTeachingOpen}
-                aria-controls={teachingPopoverId}
-                style={{ anchorName: teachingAnchorName } as React.CSSProperties}
-                {...({
-                  commandfor: teachingPopoverId,
-                  command: 'toggle-popover',
-                } as Record<string, string>)}
+            <DesktopNavDropdown
+              label="Teaching"
+              sections={teachingSections}
+              pathname={location.pathname}
+            />
+
+            <li>
+              <Link
+                to="/education"
+                aria-current={location.pathname === '/education' ? 'page' : undefined}
                 className={cn(
-                  'inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
-                  isTeachingOpen ? 'bg-[#0f4c5c]/8 text-[#0f4c5c]' : 'text-[#2c4c54]'
+                  'whitespace-nowrap rounded-md px-1 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
+                  location.pathname === '/education'
+                    ? 'text-[#0f4c5c] font-bold'
+                    : 'text-[#2c4c54]'
                 )}
               >
-                <span>Teaching</span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={cn(
-                    'h-4 w-4 transition-transform duration-150',
-                    isTeachingOpen && 'rotate-180'
-                  )}
-                />
-              </button>
-
-              <div
-                ref={teachingPopoverRef}
-                id={teachingPopoverId}
-                {...({ popover: 'auto' } as Record<string, string>)}
-                style={{ positionAnchor: teachingAnchorName } as React.CSSProperties}
-                className="teaching-popover w-64 rounded-xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-2 text-[#09323c] shadow-xl shadow-[#09323c]/10"
-              >
-                <div className="p-1.5">
-                  <p
-                    id={coursesLabelId}
-                    className="font-display px-2.5 pb-1 pt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
-                  >
-                    Courses
-                  </p>
-                  <ul aria-labelledby={coursesLabelId} className="space-y-0.5">
-                    {teachingCourses.map((course) => (
-                      <li key={course.name}>
-                        <a
-                          href={course.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={closeTeachingPopover}
-                          className="group flex min-h-10 items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-[#09323c] transition-colors hover:bg-[#0f4c5c]/8 hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
-                        >
-                          <span>{course.name}</span>
-                          <ExternalLink
-                            aria-hidden="true"
-                            className="h-3.5 w-3.5 shrink-0 text-[#4f6d75] opacity-70 transition-opacity group-hover:opacity-100"
-                          />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <hr aria-hidden="true" className="my-1 border-[#0f4c5c]/10" />
-
-                <div className="p-1.5">
-                  <p
-                    id={workshopsLabelId}
-                    className="font-display px-2.5 pb-1 pt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
-                  >
-                    Workshops
-                  </p>
-                  <ul aria-labelledby={workshopsLabelId} className="space-y-0.5">
-                    {teachingWorkshops.map((workshop) => (
-                      <li key={workshop.id}>
-                        <a
-                          href={workshop.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={closeTeachingPopover}
-                          className="group flex min-h-10 items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-[#09323c] transition-colors hover:bg-[#0f4c5c]/8 hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
-                        >
-                          <span>{workshop.label}</span>
-                          <ExternalLink
-                            aria-hidden="true"
-                            className="h-3.5 w-3.5 shrink-0 text-[#4f6d75] opacity-70 transition-opacity group-hover:opacity-100"
-                          />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+                Education
+              </Link>
             </li>
 
-            {primaryLinksAfterTeaching.map((link) => (
+            <DesktopNavDropdown
+              label="Digital Lab"
+              sections={digitalLabSections}
+              pathname={location.pathname}
+            />
+
+            {primaryLinksEnd.map((link) => (
               <li key={link.path}>
                 <Link
                   to={link.path}
@@ -336,7 +473,7 @@ export default function Navbar() {
         <div className="lg:hidden bg-[#fffdf9] border-b border-[#0f4c5c]/15 px-6 py-4">
           <nav aria-label="Mobile">
             <ul className="flex flex-col gap-3">
-              {primaryLinksBeforeTeaching.map((link) => (
+              {primaryLinksStart.map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}
@@ -347,94 +484,46 @@ export default function Navbar() {
                         ? 'text-[#0f4c5c] font-bold'
                         : 'text-[#2c4c54]'
                     )}
-                    onClick={() => setIsOpen(false)}
+                    onClick={closeMobileMenu}
                   >
                     {link.name}
                   </Link>
                 </li>
               ))}
 
-              <li>
-                <button
-                  type="button"
-                  aria-expanded={isMobileTeachingOpen}
-                  aria-controls={mobileTeachingPanelId}
-                  onClick={() => setIsMobileTeachingOpen((prev) => !prev)}
-                  className="flex w-full cursor-pointer items-center justify-between py-1 text-sm font-medium text-[#2c4c54] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
-                >
-                  <span>Teaching</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      'h-4 w-4 transition-transform duration-150',
-                      isMobileTeachingOpen && 'rotate-180'
-                    )}
-                  />
-                </button>
-                <div
-                  id={mobileTeachingPanelId}
-                  hidden={!isMobileTeachingOpen}
-                  className="mt-2 ml-3 space-y-3 border-l-2 border-[#0f4c5c]/15 pl-4"
-                >
-                  <div>
-                    <p
-                      id={mobileCoursesLabelId}
-                      className="font-display mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
-                    >
-                      Courses
-                    </p>
-                    <ul aria-labelledby={mobileCoursesLabelId} className="space-y-1.5">
-                      {teachingCourses.map((course) => (
-                        <li key={course.name}>
-                          <a
-                            href={course.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setIsOpen(false)}
-                            className="flex min-h-9 items-center justify-between gap-2 rounded-md px-1 text-sm text-[#09323c] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
-                          >
-                            <span>{course.name}</span>
-                            <ExternalLink
-                              aria-hidden="true"
-                              className="h-3.5 w-3.5 text-[#4f6d75]"
-                            />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+              <MobileNavDropdown
+                label="Teaching"
+                sections={teachingSections}
+                isOpen={isMobileTeachingOpen}
+                onToggle={() => setIsMobileTeachingOpen((prev) => !prev)}
+                onNavigate={closeMobileMenu}
+              />
 
-                  <div>
-                    <p
-                      id={mobileWorkshopsLabelId}
-                      className="font-display mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#4f6d75]"
-                    >
-                      Workshops
-                    </p>
-                    <ul aria-labelledby={mobileWorkshopsLabelId} className="space-y-1.5">
-                      {teachingWorkshops.map((workshop) => (
-                        <li key={workshop.id}>
-                          <a
-                            href={workshop.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setIsOpen(false)}
-                            className="flex min-h-9 items-center justify-between gap-2 rounded-md px-1 text-sm text-[#09323c] hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
-                          >
-                            <span>{workshop.label}</span>
-                            <ExternalLink
-                              aria-hidden="true"
-                              className="h-3.5 w-3.5 text-[#4f6d75]"
-                            />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+              <li>
+                <Link
+                  to="/education"
+                  aria-current={location.pathname === '/education' ? 'page' : undefined}
+                  className={cn(
+                    'block py-1 text-sm font-medium',
+                    location.pathname === '/education'
+                      ? 'text-[#0f4c5c] font-bold'
+                      : 'text-[#2c4c54]'
+                  )}
+                  onClick={closeMobileMenu}
+                >
+                  Education
+                </Link>
               </li>
 
-              {primaryLinksAfterTeaching.map((link) => (
+              <MobileNavDropdown
+                label="Digital Lab"
+                sections={digitalLabSections}
+                isOpen={isMobileDigitalLabOpen}
+                onToggle={() => setIsMobileDigitalLabOpen((prev) => !prev)}
+                onNavigate={closeMobileMenu}
+              />
+
+              {primaryLinksEnd.map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}
@@ -445,7 +534,7 @@ export default function Navbar() {
                         ? 'text-[#0f4c5c] font-bold'
                         : 'text-[#2c4c54]'
                     )}
-                    onClick={() => setIsOpen(false)}
+                    onClick={closeMobileMenu}
                   >
                     {link.name}
                   </Link>

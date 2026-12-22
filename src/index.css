@@ -29,16 +29,17 @@
   }
 }
 
-/* Teaching navigation popover: top-layer animation, anchor positioning, and fallbacks */
+/* Navigation dropdown popovers: top-layer animation, anchor positioning, and fallbacks */
 @supports not selector(:popover-open) {
-  .teaching-popover[popover]:not(.\:popover-open) {
+  .nav-popover[popover]:not(.\:popover-open) {
     display: none;
   }
 }
 
-.teaching-popover[popover] {
+.nav-popover[popover] {
   margin: 0;
   inset: auto;
+  height: auto;
   opacity: 0;
   transition-property: opacity, translate, display, overlay;
   transition-duration: 0.15s;
@@ -46,13 +47,13 @@
   transition-behavior: allow-discrete;
 }
 
-.teaching-popover[popover]:is(:popover-open, .\:popover-open) {
+.nav-popover[popover]:is(:popover-open, .\:popover-open) {
   display: block;
   opacity: 1;
   transition-duration: 0.12s;
 }
 
-.teaching-popover[popover]:popover-open {
+.nav-popover[popover]:popover-open {
   @starting-style {
     opacity: 0;
   }
@@ -60,11 +61,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports selector(:popover-open) {
-    .teaching-popover[popover] {
+    .nav-popover[popover] {
       translate: 0 -0.25rem;
     }
 
-    .teaching-popover[popover]:popover-open {
+    .nav-popover[popover]:popover-open {
       translate: 0 0;
 
       @starting-style {
@@ -75,13 +76,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .teaching-popover[popover] {
+  .nav-popover[popover] {
     transition-duration: 0.1s;
   }
 }
 
 @supports (position-area: block-end) {
-  .teaching-popover[popover] {
+  .nav-popover[popover] {
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     margin-block-start: 0.625rem;
@@ -90,7 +91,7 @@
 }
 
 @supports not (position-area: block-end) {
-  .teaching-popover[popover] {
+  .nav-popover[popover] {
     position: fixed;
     inset: auto;
     margin: 0;
