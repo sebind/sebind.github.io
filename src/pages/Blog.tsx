@@ -122,11 +122,7 @@ export default function Blog() {
     >
       <div className="layout-content-container flex w-full max-w-[1200px] min-w-0 flex-1 flex-col">
         {/* Clean Page Header */}
-        <div className="mb-8 flex flex-col gap-4">
-          <div className="font-display flex items-center gap-2 text-[#0f4c5c] font-bold text-sm uppercase tracking-widest">
-            <span className="h-px w-8 bg-[#0f4c5c]"></span>
-            Research Notes &amp; Essays
-          </div>
+        <div className="mb-6">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight text-[#09323c]">
             Lab <span className="text-[#0f4c5c]">Blog</span>
           </h1>
@@ -214,11 +210,11 @@ export default function Blog() {
               )}
 
               <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#0f4c5c]/10 pt-6">
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1">
                   {selectedPost.tags.map((tag, i) => (
                     <span
                       key={i}
-                      className="font-display rounded-full bg-[#faf7f0] border border-[#0f4c5c]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#2c4c54]"
+                      className="font-display rounded-full bg-[#faf7f0] border border-[#0f4c5c]/12 px-1.5 py-px text-[7px] font-bold uppercase tracking-wider text-[#2c4c54]"
                     >
                       {tag}
                     </span>
@@ -284,28 +280,32 @@ export default function Blog() {
                     {post.excerpt}
                   </p>
 
-                  {/* Footer: Minimal Tags + Read Button */}
+                  {/* Footer: Compact Keywords + Simple Read Article Link */}
                   <footer className="mt-auto flex flex-col gap-3 border-t border-[#0f4c5c]/10 pt-4">
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-1">
                       {post.tags.map((tag, tIdx) => (
                         <span
                           key={tIdx}
-                          className="font-display rounded-full bg-[#faf7f0] border border-[#0f4c5c]/12 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#4f6d75]"
+                          className="font-display rounded-full bg-[#faf7f0] border border-[#0f4c5c]/12 px-1.5 py-px text-[7px] font-bold uppercase tracking-wider text-[#4f6d75]"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
 
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPost(post)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#09323c] px-4 py-1.5 text-xs font-bold text-[#faf7f0] transition-colors hover:bg-[#0f4c5c] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                    <div>
+                      <a
+                        href={`#${post.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setSelectedPost(post);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-sm text-xs font-semibold text-[#0f4c5c] transition-colors hover:text-[#09323c] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
                       >
-                        Read Article
+                        <span>Read article</span>
+                        <span className="sr-only">: {post.title}</span>
                         <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                      </button>
+                      </a>
                     </div>
                   </footer>
                 </article>
