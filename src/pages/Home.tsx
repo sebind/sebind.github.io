@@ -1,4 +1,4 @@
-import { GraduationCap, Users, Sun, Layers as LayersIcon, Monitor, FlaskConical, LayoutGrid, ExternalLink, BrainCircuit, Network } from 'lucide-react';
+import { GraduationCap, Users, Sun, Layers as LayersIcon, Monitor, FlaskConical, ExternalLink, Network } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export default function Home() {
@@ -13,7 +13,7 @@ export default function Home() {
   const academicProfiles = [
     {
       name: "ORCID",
-      href: "https://orcid.org/my-orcid?orcid=0000-0001-5503-8311",
+      href: "https://orcid.org/0000-0001-5503-8311",
       logo: (
         <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="12" fill="#A6CE39" />
@@ -120,52 +120,52 @@ export default function Home() {
       className="flex-grow"
     >
       {/* Hero Section */}
-      <section className="mx-auto max-w-7xl px-6 py-10 md:px-12 md:py-16">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
-          <div className="order-2 lg:order-1">
-            <span className="font-display mb-4 inline-block rounded-full bg-[#0f4c5c]/10 px-4 py-1 text-sm font-bold tracking-wide text-[#0f4c5c]">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 md:px-12 md:py-16">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-12">
+          <div className="order-2 min-w-0 lg:order-1">
+            <span className="font-display mb-4 inline-block rounded-full bg-[#0f4c5c]/10 px-4 py-1 text-xs sm:text-sm font-bold tracking-wide text-[#0f4c5c]">
               Assistant Professor in Physics
             </span>
-            <h1 className="mb-6 text-4xl font-black leading-tight tracking-tight text-[#09323c] md:text-4xl">
+            <h1 className="mb-5 text-3xl font-black leading-tight tracking-tight text-[#09323c] sm:text-4xl lg:text-5xl">
               <span className="text-[#0f4c5c]">Dr. Sebin Devasia</span>
             </h1>
-            <p className="mb-8 max-w-lg text-lg leading-relaxed text-[#2c4c54]">
+            <p className="mb-8 max-w-lg text-base sm:text-lg leading-relaxed text-[#2c4c54]">
               My research focuses on lead-free perovskite-inspired materials,
               thin film technologies, and materials discovery, integrating experimental
               investigations, first-principles calculations, and machine learning to understand
               structure-property relationships and develop materials for sustainable energy
               conversion, photodetection, and sensing applications.
             </p>
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-3 sm:gap-4">
               <a
                 href="https://lasergroup.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-lg bg-[#0f4c5c] px-8 py-4 text-base font-bold text-[#faf7f0] transition-all hover:bg-[#09323c] hover:shadow-xl"
+                className="flex items-center gap-2 rounded-lg bg-[#0f4c5c] px-6 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base font-bold text-[#faf7f0] transition-all hover:bg-[#09323c] hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
               >
-                <Users className="w-5 h-5" />
+                <Users aria-hidden="true" className="w-5 h-5" />
                 Research Group
-                <ExternalLink className="w-4 h-4 opacity-80" />
+                <ExternalLink aria-hidden="true" className="w-4 h-4 opacity-80" />
               </a>
               <a
                 href="/image/SebinDevasia_CV.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-lg border-2 border-[#0f4c5c]/30 px-8 py-4 text-base font-bold text-[#0f4c5c] transition-all hover:bg-[#0f4c5c]/10"
+                className="flex items-center gap-2 rounded-lg border-2 border-[#0f4c5c]/30 px-6 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base font-bold text-[#0f4c5c] transition-all hover:bg-[#0f4c5c]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
               >
-                <GraduationCap className="w-5 h-5" />
+                <GraduationCap aria-hidden="true" className="w-5 h-5" />
                 Academic CV
               </a>
             </div>
 
             {/* Academic & Professional Profiles Integrated */}
-            <div className="mt-12 border-t border-[#0f4c5c]/15 pt-8">
-              <p className="font-display mb-6 text-xs font-bold uppercase tracking-[0.2em] text-[#4f6d75]">Academic &amp; Professional Profiles</p>
-              <div className="flex flex-wrap gap-x-6 gap-y-4">
+            <div className="mt-10 sm:mt-12 border-t border-[#0f4c5c]/15 pt-8">
+              <p className="font-display mb-5 text-xs font-bold uppercase tracking-[0.2em] text-[#4f6d75]">Academic &amp; Professional Profiles</p>
+              <div className="flex flex-wrap gap-3 sm:gap-4">
                 {academicProfiles.map((profile) => (
                   <a
                     key={profile.name}
-                    className="group flex items-center gap-2.5 rounded-full border border-[#0f4c5c]/15 bg-[#fffdf9] px-3.5 py-2 text-[#2c4c54] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#0f4c5c]/40 hover:text-[#0f4c5c] hover:shadow-sm"
+                    className="group flex items-center gap-2.5 rounded-full border border-[#0f4c5c]/15 bg-[#fffdf9] px-3.5 py-2 text-[#2c4c54] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#0f4c5c]/40 hover:text-[#0f4c5c] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
                     href={profile.href}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -178,40 +178,45 @@ export default function Home() {
             </div>
           </div>
           <div className="order-1 lg:order-2">
-            <div className="relative mx-auto max-w-md lg:ml-auto">
-              <div className="absolute -right-4 -top-4 -z-10 h-full w-full rounded-2xl bg-[#0f4c5c]/15"></div>
-              <img
-                alt="Professional portrait of Dr. Sebin Devasia"
-                className="h-[500px] w-full rounded-2xl object-cover shadow-2xl transition-all duration-700"
-                src="/image/prof_pic2.png"
-                fetchPriority="high"
-                referrerPolicy="no-referrer"
-              />
+            <div className="relative mx-auto max-w-sm sm:max-w-md lg:ml-auto">
+              <div className="absolute -right-3 -top-3 sm:-right-4 sm:-top-4 -z-10 h-full w-full rounded-2xl bg-[#0f4c5c]/15"></div>
+              <picture>
+                <source type="image/webp" srcSet="/image/prof_pic2.webp" />
+                <img
+                  alt="Portrait of Dr. Sebin Devasia"
+                  className="aspect-[976/1104] max-h-[500px] w-full rounded-2xl object-cover object-top shadow-2xl transition-all duration-700"
+                  src="/image/prof_pic2.png"
+                  width={800}
+                  height={905}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </picture>
             </div>
           </div>
         </div>
       </section>
 
       {/* About Me Section */}
-      <section className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 className="mb-6 text-4xl font-black tracking-tight text-[#09323c]">Research <span className="text-[#0f4c5c]">Interests</span></h2>
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 md:px-12 md:py-24">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="min-w-0 lg:col-span-5">
+            <h2 className="mb-6 text-3xl sm:text-4xl font-black tracking-tight text-[#09323c]">Research <span className="text-[#0f4c5c]">Interests</span></h2>
             <div className="h-1.5 w-24 rounded-full bg-[#0f4c5c]"></div>
-            <div className="mt-12 space-y-6 text-lg leading-relaxed text-[#2c4c54]">
+            <div className="mt-8 sm:mt-12 space-y-6 text-base sm:text-lg leading-relaxed text-[#2c4c54]">
               <p>My research interests lie at the intersection of materials science, semiconductor physics, and optoelectronic technologies, focusing on emerging functional materials for next-generation energy and sensing applications. I am particularly interested in lead-free perovskite-inspired materials, metal chalcogenides, and semiconductor thin films for photovoltaics and photodetectors. My work explores the relationships between material composition, crystal structure, electronic properties, charge transport, and light–matter interactions.</p>
 
               <p>To investigate these materials, I integrate experimental approaches, including thin-film deposition and characterization, with computational techniques based on density functional theory (DFT). I am also interested in applying machine learning and data-driven methods to accelerate materials discovery and predict material properties. Through this integrated approach, I aim to advance sustainable and efficient materials for emerging energy and optoelectronic technologies.</p>
 
             </div>
           </div>
-          <div className="lg:col-span-7">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="min-w-0 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
               {interests.map((interest, idx) => (
-                <div key={idx} className="rounded-2xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-8 shadow-sm transition-all hover:border-[#0f4c5c]/30 hover:shadow-md">
-                  <div className="mb-4">{interest.icon}</div>
+                <div key={idx} className="rounded-2xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-6 sm:p-8 shadow-sm transition-all hover:border-[#0f4c5c]/30 hover:shadow-md">
+                  <div className="mb-4" aria-hidden="true">{interest.icon}</div>
                   <h3 className="mb-3 text-xl font-bold text-[#09323c]">{interest.title}</h3>
-                  <p className="text-[#4f6d75]">{interest.desc}</p>
+                  <p className="text-sm sm:text-base text-[#4f6d75]">{interest.desc}</p>
                 </div>
               ))}
             </div>

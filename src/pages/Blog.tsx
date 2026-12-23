@@ -127,7 +127,7 @@ export default function Blog() {
     <motion.main
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative flex flex-1 justify-center overflow-x-clip py-8 px-4 sm:py-12 sm:px-6 md:px-16 lg:px-32"
+      className="relative flex flex-1 justify-center overflow-x-clip py-8 px-4 sm:py-12 sm:px-6 md:px-10 lg:px-12"
     >
       {/* Ambient Soft Radial Background Glows (GPU-safe on mobile without filter:blur tile artifacts) */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -160,12 +160,13 @@ export default function Blog() {
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={activeCategory === cat}
                   onClick={() => {
                     setSelectedPost(null);
                     setActiveCategory(cat);
                   }}
                   className={cn(
-                    'rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors duration-200',
+                    'cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]',
                     activeCategory === cat
                       ? 'bg-[#0f4c5c] text-[#faf7f0] shadow-xs'
                       : 'text-[#2c4c54] hover:bg-[#f0ebe0]/70 hover:text-[#09323c]'
@@ -276,7 +277,7 @@ export default function Blog() {
               {filteredPosts.map((post, idx) => {
                 const isFeatured = post.featured && activeCategory === 'All Posts' && idx === 0;
                 return (
-                  <div
+                  <article
                     key={post.id}
                     className={cn(
                       'group relative min-w-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0f4c5c]/30 hover:shadow-lg',
@@ -317,13 +318,18 @@ export default function Blog() {
 
                       {/* Title & Subtitle */}
                       <h2
-                        onClick={() => setSelectedPost(post)}
                         className={cn(
-                          'cursor-pointer font-black tracking-tight text-[#09323c] transition-colors group-hover:text-[#0f4c5c]',
+                          'font-black tracking-tight text-[#09323c] transition-colors group-hover:text-[#0f4c5c]',
                           isFeatured ? 'mb-2 text-xl sm:text-2xl lg:text-3xl' : 'mb-2 text-lg sm:text-xl'
                         )}
                       >
-                        {post.title}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPost(post)}
+                          className="cursor-pointer rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+                        >
+                          {post.title}
+                        </button>
                       </h2>
                       <p className="mb-3 font-display text-xs font-bold text-[#0f4c5c] lg:text-sm">
                         {post.subtitle}
@@ -374,13 +380,13 @@ export default function Blog() {
                       <button
                         type="button"
                         onClick={() => setSelectedPost(post)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#09323c] to-[#0f4c5c] px-4 py-2 text-xs font-bold text-[#faf7f0] shadow-xs transition-all hover:opacity-95 active:scale-95"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#09323c] to-[#0f4c5c] px-4 py-2 text-xs font-bold text-[#faf7f0] shadow-xs transition-all hover:opacity-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
                       >
                         Read Article
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </motion.div>

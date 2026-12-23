@@ -66,7 +66,7 @@ export default function DigitalLab() {
     <motion.main
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative flex flex-1 justify-center overflow-x-clip py-8 px-4 sm:py-12 sm:px-6 md:px-16 lg:px-32"
+      className="relative flex flex-1 justify-center overflow-x-clip py-8 px-4 sm:py-12 sm:px-6 md:px-10 lg:px-12"
     >
       {/* Ambient Soft Radial Background Glows (GPU-safe on mobile without filter:blur tile artifacts) */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -99,9 +99,10 @@ export default function DigitalLab() {
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={activeCategory === cat}
                   onClick={() => setActiveCategory(cat)}
                   className={cn(
-                    'rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors duration-200',
+                    'cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]',
                     activeCategory === cat
                       ? 'bg-[#0f4c5c] text-[#faf7f0] shadow-xs'
                       : 'text-[#2c4c54] hover:bg-[#f0ebe0]/70 hover:text-[#09323c]'

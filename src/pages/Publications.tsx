@@ -329,7 +329,7 @@ export default function Publications() {
     <motion.main
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex flex-1 justify-center py-10 px-6 md:px-20 lg:px-40"
+      className="flex flex-1 justify-center py-8 sm:py-10 px-4 sm:px-6 md:px-10 lg:px-12"
     >
       <div className="layout-content-container flex w-full max-w-[1200px] min-w-0 flex-1 flex-col">
         {/* Page Header Section */}
@@ -338,7 +338,7 @@ export default function Publications() {
             <span className="h-px w-8 bg-[#0f4c5c]"></span>
             Peer-Reviewed Research
           </div>
-          <h1 className="text-[#09323c] text-4xl md:text-5xl font-black leading-tight tracking-tight">
+          <h1 className="text-[#09323c] text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight">
             Publications
           </h1>
         </div>

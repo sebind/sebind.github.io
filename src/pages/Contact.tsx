@@ -24,27 +24,27 @@ export default function Contact() {
     <motion.main
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex flex-1 justify-center py-12 px-6 md:px-20 lg:px-40"
+      className="flex flex-1 justify-center py-8 sm:py-12 px-4 sm:px-6 md:px-10 lg:px-12"
     >
-      <div className="flex flex-col max-w-[1100px] w-full">
+      <div className="flex min-w-0 flex-col max-w-[1100px] w-full">
         {/* Page Header */}
-        <div className="flex flex-col gap-3 mb-12">
+        <div className="flex flex-col gap-3 mb-8 sm:mb-12">
           <div className="font-display flex items-center gap-2 text-[#0f4c5c] font-bold text-sm uppercase tracking-widest">
             <span className="h-px w-8 bg-[#0f4c5c]"></span>
             Get in Touch
           </div>
-          <h1 className="text-[#09323c] text-4xl md:text-5xl font-black leading-tight tracking-tight">
+          <h1 className="text-[#09323c] text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight">
             Contact
           </h1>
-          <p className="text-[#2c4c54] text-lg max-w-2xl leading-relaxed">
+          <p className="text-[#2c4c54] text-base sm:text-lg max-w-2xl leading-relaxed">
             Interested in research collaborations, prospective student opportunities, or academic inquiries? Feel free to reach out directly or send a message below.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Contact Information Cards */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            <div className="rounded-2xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-8 shadow-sm">
+          <div className="min-w-0 lg:col-span-5 flex flex-col gap-6">
+            <div className="rounded-2xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-5 sm:p-8 shadow-sm">
               <h2 className="text-2xl font-bold text-[#09323c] mb-6">
                 Contact Information
               </h2>
@@ -136,8 +136,8 @@ export default function Contact() {
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-8 md:p-10 shadow-sm">
+          <div className="min-w-0 lg:col-span-7">
+            <div className="rounded-2xl border border-[#0f4c5c]/15 bg-[#fffdf9] p-5 sm:p-8 md:p-10 shadow-sm">
               <h2 className="text-2xl font-bold text-[#09323c] mb-2">
                 Send a Message
               </h2>
@@ -236,7 +236,7 @@ export default function Contact() {
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#0f4c5c] px-8 py-3.5 text-base font-bold text-[#faf7f0] shadow-md transition-all hover:bg-[#09323c] hover:shadow-lg active:scale-98 cursor-pointer"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#0f4c5c] px-8 py-3.5 text-base font-bold text-[#faf7f0] shadow-md transition-all hover:bg-[#09323c] hover:shadow-lg active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
                 >
                   <Send className="w-4 h-4" />
                   Send Message

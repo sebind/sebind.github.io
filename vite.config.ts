@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig, loadEnv, Plugin} from 'vite';
+import {defineConfig, Plugin} from 'vite';
 
 function githubPagesRootDeploy(): Plugin {
   return {
@@ -19,6 +19,7 @@ function githubPagesRootDeploy(): Plugin {
         // Ensure Vite always sees the source entry point even when root index.html holds built output
         const cleaned = html
           .replace(/^\s*<script type="module" crossorigin src="\/assets\/[^"]+"><\/script>\r?\n?/gm, '')
+          .replace(/^\s*<link rel="modulepreload" crossorigin href="\/assets\/[^"]+">\r?\n?/gm, '')
           .replace(/^\s*<link rel="stylesheet" crossorigin href="\/assets\/[^"]+">\r?\n?/gm, '');
         if (!cleaned.includes('/src/main.tsx')) {
           return cleaned.replace(
@@ -54,22 +55,34 @@ function githubPagesRootDeploy(): Plugin {
   };
 }
 
-export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, '.', '');
-  return {
-    plugins: [githubPagesRootDeploy(), react(), tailwindcss()],
-    define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+export default defineConfig({
+  plugins: [githubPagesRootDeploy(), react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, '.'),
     },
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('react-dom') || id.includes('react-router') || /[/\\]react[/\\]/.test(id)) {
+            return 'vendor-react';
+          }
+          if (id.includes('motion') || id.includes('framer-motion')) {
+            return 'vendor-motion';
+          }
+          if (id.includes('lucide-react')) {
+            return 'vendor-icons';
+          }
+        },
       },
     },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-    },
-  };
+  },
+  server: {
+    // HMR is disabled in AI Studio via DISABLE_HMR env var.
+    // Do not modify—file watching is disabled to prevent flickering during agent edits.
+    hmr: process.env.DISABLE_HMR !== 'true',
+  },
 });

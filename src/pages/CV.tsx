@@ -60,61 +60,63 @@ export default function CV() {
       className="min-h-screen bg-[#faf7f0] py-12 px-4 sm:px-6 lg:px-8 print:bg-white print:py-0 print:px-0"
     >
       {/* CV Controls */}
-      <div className="mx-auto max-w-[850px] mb-8 flex justify-between items-center print:hidden">
-        <h1 className="text-2xl font-black text-[#09323c]">Academic CV</h1>
-        <div className="flex gap-4">
-          <button 
+      <div className="mx-auto max-w-[850px] mb-6 sm:mb-8 flex flex-wrap justify-between items-center gap-3 print:hidden">
+        <p className="font-display text-2xl font-black text-[#09323c]">Academic CV</p>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
             onClick={handleDownloadPDF}
             disabled={isDownloading}
-            className="flex items-center gap-2 rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-bold text-[#faf7f0] hover:bg-[#09323c] transition-colors shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-bold text-[#faf7f0] hover:bg-[#09323c] transition-colors shadow-lg disabled:opacity-70 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
           >
             {isDownloading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
             ) : (
-              <Download className="w-4 h-4" />
+              <Download aria-hidden="true" className="w-4 h-4" />
             )}
             {isDownloading ? 'Generating...' : 'Download as PDF'}
           </button>
-          <button 
+          <button
+            type="button"
             onClick={() => window.print()}
-            className="flex items-center gap-2 rounded-lg bg-[#fffdf9] border border-[#0f4c5c]/20 px-4 py-2 text-sm font-bold text-[#09323c] hover:bg-[#f0ebe0] transition-colors shadow-sm"
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#fffdf9] border border-[#0f4c5c]/20 px-4 py-2 text-sm font-bold text-[#09323c] hover:bg-[#f0ebe0] transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
           >
-            <Printer className="w-4 h-4" />
+            <Printer aria-hidden="true" className="w-4 h-4" />
             Print
           </button>
         </div>
       </div>
 
       {/* CV Document */}
-      <div ref={cvRef} className="mx-auto max-w-[850px] bg-[#fffdf9] shadow-2xl border border-[#0f4c5c]/15 p-12 sm:p-16 print:shadow-none print:border-none print:p-0">
+      <div ref={cvRef} className="mx-auto max-w-[850px] bg-[#fffdf9] shadow-2xl border border-[#0f4c5c]/15 p-5 sm:p-10 md:p-14 print:shadow-none print:border-none print:p-0">
         
         {/* Header */}
-        <header className="text-center mb-12 border-b border-[#0f4c5c]/15 pb-12">
-          <h1 className="text-5xl font-black tracking-tight text-[#09323c] mb-4 uppercase">Sebin Devasia</h1>
-          <p className="text-[#4f6d75] font-medium mb-6">Male | 34 | Married | Kerala - 686606, India</p>
+        <header className="text-center mb-10 sm:mb-12 border-b border-[#0f4c5c]/15 pb-8 sm:pb-12">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#09323c] mb-3 sm:mb-4 uppercase">Sebin Devasia</h1>
+          <p className="text-sm sm:text-base text-[#4f6d75] font-medium mb-6">Male | 34 | Married | Kerala - 686606, India</p>
           
-          <div className="flex flex-wrap justify-center gap-6 text-sm">
-            <a href="mailto:sebindevasia@gmail.com" className="flex items-center gap-2 text-[#0f4c5c] hover:underline">
-              <Mail className="w-4 h-4" />
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+            <a href="mailto:sebindevasia@gmail.com" className="flex items-center gap-2 text-[#0f4c5c] hover:underline break-all">
+              <Mail aria-hidden="true" className="w-4 h-4 shrink-0" />
               sebindevasia@gmail.com
             </a>
-            <span className="flex items-center gap-2 text-[#2c4c54]">
-              <Phone className="w-4 h-4" />
+            <a href="tel:+916282714836" className="flex items-center gap-2 text-[#2c4c54] hover:text-[#0f4c5c]">
+              <Phone aria-hidden="true" className="w-4 h-4 shrink-0" />
               +91 - 6282 7148 36
-            </span>
+            </a>
           </div>
           
-          <div className="flex justify-center gap-8 mt-6">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 sm:gap-8 mt-6">
             <a href="https://www.linkedin.com/in/sebin-devasia/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#2c4c54] hover:text-[#0f4c5c] transition-colors">
-              <Linkedin className="w-5 h-5" />
+              <Linkedin aria-hidden="true" className="w-5 h-5" />
               <span className="font-bold">LinkedIn</span>
             </a>
             <a href="https://github.com/sebind" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#2c4c54] hover:text-[#0f4c5c] transition-colors">
-              <Github className="w-5 h-5" />
-              <span className="font-bold">Github</span>
+              <Github aria-hidden="true" className="w-5 h-5" />
+              <span className="font-bold">GitHub</span>
             </a>
             <a href="https://lasergroup.vercel.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#2c4c54] hover:text-[#0f4c5c] transition-colors">
-              <Globe className="w-5 h-5" />
+              <Globe aria-hidden="true" className="w-5 h-5" />
               <span className="font-bold">Website</span>
             </a>
           </div>
@@ -130,7 +132,7 @@ export default function CV() {
           <div className="space-y-8">
             <div className="relative pl-6 border-l-2 border-[#0f4c5c]/20">
               <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-[#0f4c5c]"></div>
-              <div className="flex justify-between items-start mb-2">
+              <div className="flex flex-wrap justify-between items-start gap-x-4 gap-y-1 mb-2">
                 <h3 className="text-xl font-bold text-[#09323c]">Assistant Professor</h3>
                 <span className="font-display text-sm font-bold text-[#4f6d75]">01/2025 - Till Now</span>
               </div>
@@ -142,7 +144,7 @@ export default function CV() {
 
             <div className="relative pl-6 border-l-2 border-[#0f4c5c]/20">
               <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-[#0f4c5c]/30"></div>
-              <div className="flex justify-between items-start mb-2">
+              <div className="flex flex-wrap justify-between items-start gap-x-4 gap-y-1 mb-2">
                 <h3 className="text-xl font-bold text-[#09323c]">Assistant Professor</h3>
                 <span className="font-display text-sm font-bold text-[#4f6d75]">10/2023 - 01/2025</span>
               </div>
@@ -157,7 +159,7 @@ export default function CV() {
 
             <div className="relative pl-6 border-l-2 border-[#0f4c5c]/20">
               <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-[#0f4c5c]/30"></div>
-              <div className="flex justify-between items-start mb-2">
+              <div className="flex flex-wrap justify-between items-start gap-x-4 gap-y-1 mb-2">
                 <h3 className="text-xl font-bold text-[#09323c]">Doctoral researcher</h3>
                 <span className="font-display text-sm font-bold text-[#4f6d75]">01/2019 - 05/2023</span>
               </div>
@@ -172,7 +174,7 @@ export default function CV() {
 
             <div className="relative pl-6 border-l-2 border-[#0f4c5c]/20">
               <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-[#0f4c5c]/30"></div>
-              <div className="flex justify-between items-start mb-2">
+              <div className="flex flex-wrap justify-between items-start gap-x-4 gap-y-1 mb-2">
                 <h3 className="text-xl font-bold text-[#09323c]">Junior/Senior Research Fellow</h3>
                 <span className="font-display text-sm font-bold text-[#4f6d75]">07/2015 - 03/2018</span>
               </div>

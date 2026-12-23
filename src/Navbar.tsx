@@ -195,13 +195,11 @@ function DesktopNavDropdown({
         type="button"
         aria-expanded={isOpen}
         aria-controls={popoverId}
+        popoverTarget={popoverId}
+        popoverTargetAction="toggle"
         style={{ anchorName } as React.CSSProperties}
-        {...({
-          commandfor: popoverId,
-          command: 'toggle-popover',
-        } as Record<string, string>)}
         className={cn(
-          'inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
+          'inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-[0.92rem] xl:text-[1.04rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
           isOpen ? 'bg-[#0f4c5c]/8 text-[#0f4c5c]' : 'text-[#2c4c54]'
         )}
       >
@@ -349,16 +347,26 @@ export default function Navbar() {
     { name: 'Blog', path: '/blog' },
   ];
 
-  // Conditionally load polyfills only in browsers lacking native support
+  // Conditionally load Popover polyfill only in browsers lacking native support
   React.useEffect(() => {
     if (typeof window === 'undefined' || typeof HTMLElement === 'undefined') return;
     if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
       void import('@oddbird/popover-polyfill');
     }
-    if (!('commandForElement' in HTMLButtonElement.prototype)) {
-      void import('invokers-polyfill');
-    }
   }, []);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   React.useEffect(() => {
     setIsOpen(false);
@@ -372,33 +380,39 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#0f4c5c]/15 bg-[#faf7f0]/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4 xl:px-12">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 sm:py-4 xl:px-12">
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]"
+          className="flex shrink-0 items-center gap-2.5 sm:gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#36454F] text-[#faf7f0]">
-            <img
-              src="/image/pageicon.png"
-              alt="portfolio-logo"
-              className="w-7 h-7 object-contain"
-            />
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-[#36454F] text-[#faf7f0]">
+            <picture>
+              <source type="image/webp" srcSet="/image/pageicon.webp" />
+              <img
+                src="/image/pageicon.png"
+                alt="Sebin Devasia monogram"
+                width={28}
+                height={28}
+                decoding="async"
+                className="h-6 w-6 sm:h-7 sm:w-7 object-contain"
+              />
+            </picture>
           </div>
-          <span className="font-display whitespace-nowrap text-xl font-bold tracking-tight text-[#09323c]">
+          <span className="font-display whitespace-nowrap text-lg sm:text-xl font-bold tracking-tight text-[#09323c]">
             Sebin <span className="text-[#0f4c5c]">Devasia</span>
           </span>
         </Link>
 
         {/* Desktop Nav */}
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-3.5 xl:gap-7">
+          <ul className="flex items-center gap-3 xl:gap-6">
             {primaryLinksStart.map((link) => (
               <li key={link.path}>
                 <Link
                   to={link.path}
                   aria-current={location.pathname === link.path ? 'page' : undefined}
                   className={cn(
-                    'whitespace-nowrap rounded-md px-1 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
+                    'whitespace-nowrap rounded-md px-1 py-1 text-[0.92rem] xl:text-[1.04rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
                     location.pathname === link.path
                       ? 'text-[#0f4c5c] font-bold'
                       : 'text-[#2c4c54]'
@@ -420,7 +434,7 @@ export default function Navbar() {
                 to="/education"
                 aria-current={location.pathname === '/education' ? 'page' : undefined}
                 className={cn(
-                  'whitespace-nowrap rounded-md px-1 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
+                  'whitespace-nowrap rounded-md px-1 py-1 text-[0.92rem] xl:text-[1.04rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
                   location.pathname === '/education'
                     ? 'text-[#0f4c5c] font-bold'
                     : 'text-[#2c4c54]'
@@ -442,7 +456,7 @@ export default function Navbar() {
                   to={link.path}
                   aria-current={location.pathname === link.path ? 'page' : undefined}
                   className={cn(
-                    'whitespace-nowrap rounded-md px-1 py-1 text-[0.95rem] xl:text-[1.08rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
+                    'whitespace-nowrap rounded-md px-1 py-1 text-[0.92rem] xl:text-[1.04rem] font-medium transition-colors hover:text-[#0f4c5c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0f4c5c]',
                     location.pathname === link.path
                       ? 'text-[#0f4c5c] font-bold'
                       : 'text-[#2c4c54]'
@@ -460,7 +474,7 @@ export default function Navbar() {
             type="button"
             aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={isOpen}
-            className="rounded-md p-1.5 text-[#09323c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
+            className="min-h-10 min-w-10 flex items-center justify-center rounded-md p-1.5 text-[#09323c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c5c]"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
@@ -470,7 +484,7 @@ export default function Navbar() {
 
       {/* Mobile Nav */}
       {isOpen && (
-        <div className="lg:hidden bg-[#fffdf9] border-b border-[#0f4c5c]/15 px-6 py-4">
+        <div className="lg:hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain bg-[#fffdf9] border-b border-[#0f4c5c]/15 px-6 py-4 shadow-lg">
           <nav aria-label="Mobile">
             <ul className="flex flex-col gap-3">
               {primaryLinksStart.map((link) => (
